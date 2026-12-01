@@ -1,0 +1,6 @@
+[
+  {"op": "LOAD_CONST", "register": 11, "value": 792},
+  {"op": "READ_MEM", "address_register": 8, "target_register": 9},
+  {"op": "WRITE_MEM", "source_register": 15, "address": 613},
+  {"op": "SUB", "source_register": 3, "offset": 456, "base_register": 2}
+]

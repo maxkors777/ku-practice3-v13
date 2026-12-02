@@ -1,4 +1,4 @@
-"""Ассемблер УВМ для практической работы № 3, вариант 13, этап 1."""
+"""Ассемблер УВМ для практической работы № 3, вариант 13."""
 
 import argparse
 import json
@@ -6,6 +6,8 @@ from pathlib import Path
 
 
 FIELD_NAMES = ("A", "B", "C", "D")
+FIELD_SHIFTS = {"A": 0, "B": 7, "C": 11, "D": 23}
+INSTRUCTION_SIZE = 6
 REGISTER_BITS = 4
 VALUE_BITS = 12
 ADDRESS_BITS = 31
@@ -78,24 +80,34 @@ def assemble(program):
     return instructions
 
 
+def encode_instruction(instruction):
+    """Записать поля УВМ в шестибайтовое слово, начиная с младшего байта."""
+    word = 0
+    for field, value in instruction.items():
+        word |= value << FIELD_SHIFTS[field]
+    return word.to_bytes(INSTRUCTION_SIZE, byteorder="little")
+
+
 def main():
-    """Разобрать аргументы CLI, прочитать JSON и обработать режим теста."""
-    parser = argparse.ArgumentParser(description="Ассемблер УВМ. Этап 1.")
+    """Собрать программу, записать двоичный файл и вывести итог."""
+    parser = argparse.ArgumentParser(description="Ассемблер УВМ. Этап 2.")
     parser.add_argument("source", type=Path, help="путь к программе JSON")
     parser.add_argument("output", type=Path, help="путь к двоичному файлу")
-    parser.add_argument("--test", action="store_true", help="вывести поля УВМ")
+    parser.add_argument("--test", action="store_true", help="вывести байты УВМ")
     args = parser.parse_args()
 
     try:
         program = json.loads(args.source.read_text(encoding="utf-8-sig"))
         instructions = assemble(program)
+        machine_code = [encode_instruction(item) for item in instructions]
+        args.output.write_bytes(b"".join(machine_code))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Ошибка: {error}\n")
 
+    print(f"Ассемблировано команд: {len(instructions)}")
     if args.test:
-        for instruction in instructions:
-            fields = (f"{key}={value}" for key, value in instruction.items())
-            print(", ".join(fields))
+        for encoded in machine_code:
+            print(", ".join(f"0x{byte:02X}" for byte in encoded))
 
 
 if __name__ == "__main__":
